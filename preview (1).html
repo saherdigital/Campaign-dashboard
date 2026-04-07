@@ -5,91 +5,168 @@
 <title>Campaign Command Center</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
 <style>
+
 body {
     font-family: 'Poppins', sans-serif;
-    background: #f4f6fb;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #e2e8f0;
+    margin: 0;
     padding: 20px;
 }
 
+/* HEADER */
 .header {
-    background: linear-gradient(90deg,#1e3a8a,#6d28d9);
-    color: white;
-    padding: 15px;
-    border-radius: 10px;
-    font-size: 22px;
+    font-size: 26px;
+    font-weight: 700;
+    padding: 20px;
+    border-radius: 14px;
+    background: linear-gradient(90deg,#3b82f6,#8b5cf6);
+    margin-bottom: 20px;
 }
 
+/* TOP BAR */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+input[type="file"] {
+    color: white;
+}
+
+/* FILTERS */
 .filters {
-    margin: 15px 0;
     display: flex;
     gap: 10px;
 }
 
-.cards {
-    display: grid;
-    grid-template-columns: repeat(6,1fr);
-    gap: 10px;
-}
-
-.card {
-    background: white;
-    padding: 12px;
+select {
+    padding: 8px;
     border-radius: 8px;
-}
-
-table {
-    width: 100%;
-    margin-top: 20px;
-    background: white;
-    border-collapse: collapse;
-}
-
-th {
-    background: #1e3a8a;
+    border: none;
+    background: #1e293b;
     color: white;
 }
 
-th, td {
-    padding: 10px;
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(6,1fr);
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-.green { color: green; font-weight:600;}
-.orange { color: orange; font-weight:600;}
-.red { color: red; font-weight:600;}
+.card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    padding: 15px;
+    border-radius: 12px;
+    transition: 0.3s;
+}
 
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card b {
+    font-size: 20px;
+}
+
+/* ALERTS */
 .alert {
-    background: #fff3cd;
-    padding: 10px;
-    border-radius: 8px;
-    margin-top: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
 }
+
+.critical { background: rgba(239,68,68,0.2); }
+.risk { background: rgba(251,191,36,0.2); }
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th {
+    background: rgba(255,255,255,0.1);
+    padding: 12px;
+    text-align: left;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+tr:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+/* STATUS BADGE */
+.badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.green { background:#22c55e; color:white;}
+.orange { background:#f59e0b; color:white;}
+.red { background:#ef4444; color:white;}
+
+button {
+    background: linear-gradient(90deg,#3b82f6,#8b5cf6);
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+canvas {
+    margin-top: 20px;
+    background: white;
+    border-radius: 12px;
+    padding: 10px;
+}
+
 </style>
 </head>
 
 <body>
 
-<div class="header">Campaign Command Center</div>
+<div class="header">🚀 Campaign Command Center</div>
 
-<input type="file" id="upload">
+<div class="topbar">
+    <div>
+        <input type="file" id="upload">
+        <button onclick="exportData()">Export</button>
+    </div>
 
-<div class="filters">
-    <select id="tlFilter"><option value="">All TL</option></select>
-    <select id="managerFilter"><option value="">All Manager</option></select>
+    <div class="filters">
+        <select id="tlFilter"><option>All TL</option></select>
+        <select id="managerFilter"><option>All Manager</option></select>
+        <select id="clientFilter"><option>All Client</option></select>
+    </div>
 </div>
 
-<!-- CARDS -->
 <div class="cards">
-    <div class="card">Allocation: <b id="allocation"></b></div>
-    <div class="card">Delivered: <b id="delivered"></b></div>
-    <div class="card">Pending: <b id="pending"></b></div>
-    <div class="card">Pacing: <b id="pacing"></b></div>
-    <div class="card">CM Delivered: <b id="cmDelivered"></b></div>
-    <div class="card">CM Pending: <b id="cmPending"></b></div>
+    <div class="card">Allocation<br><b id="allocation">0</b></div>
+    <div class="card">Delivered<br><b id="delivered">0</b></div>
+    <div class="card">Pending<br><b id="pending">0</b></div>
+    <div class="card">Pacing<br><b id="pacing">0%</b></div>
+    <div class="card">CM Delivered<br><b id="cmDelivered">0</b></div>
+    <div class="card">CM Pending<br><b id="cmPending">0</b></div>
 </div>
 
 <div id="alerts"></div>
@@ -104,7 +181,6 @@ th, td {
 <th>Pacing</th>
 <th>Delivered</th>
 <th>Pending</th>
-<th>CM Delivered</th>
 <th>Run Rate</th>
 <th>Status</th>
 </tr>
@@ -112,16 +188,12 @@ th, td {
 <tbody id="tableBody"></tbody>
 </table>
 
-<br>
 <canvas id="chart"></canvas>
 
 <script>
 
-let data = [];
-let filteredData = [];
-let chart;
+let data=[], filteredData=[], chart;
 
-// FILE UPLOAD
 document.getElementById("upload").addEventListener("change", function(e){
 
     const reader = new FileReader();
@@ -129,9 +201,10 @@ document.getElementById("upload").addEventListener("change", function(e){
     reader.onload = function(event){
         const workbook = XLSX.read(event.target.result, {type:"array"});
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(sheet);
+        data = XLSX.utils.sheet_to_json(sheet);
 
-        data = json;
+        localStorage.setItem("campaignData", JSON.stringify(data));
+
         setupFilters();
         applyFilters();
     };
@@ -139,115 +212,89 @@ document.getElementById("upload").addEventListener("change", function(e){
     reader.readAsArrayBuffer(e.target.files[0]);
 });
 
-// FILTER SETUP
 function setupFilters(){
-    const tls = [...new Set(data.map(d=>d["TL Name"]))];
-    const managers = [...new Set(data.map(d=>d["Manager Name"]))];
+    const tl = [...new Set(data.map(d=>d["TL Name"]))];
+    const manager = [...new Set(data.map(d=>d["Manager Name"]))];
+    const client = [...new Set(data.map(d=>d["Client Name"]))];
 
-    const tlSelect = document.getElementById("tlFilter");
-    const managerSelect = document.getElementById("managerFilter");
-
-    tls.forEach(t=> tlSelect.innerHTML += `<option>${t}</option>`);
-    managers.forEach(m=> managerSelect.innerHTML += `<option>${m}</option>`);
-
-    tlSelect.onchange = applyFilters;
-    managerSelect.onchange = applyFilters;
+    fill("tlFilter", tl);
+    fill("managerFilter", manager);
+    fill("clientFilter", client);
 }
 
-// APPLY FILTER
-function applyFilters(){
-    const tl = document.getElementById("tlFilter").value;
-    const manager = document.getElementById("managerFilter").value;
+function fill(id, list){
+    const el = document.getElementById(id);
+    el.innerHTML = `<option value="">All</option>`;
+    list.forEach(v=> el.innerHTML += `<option>${v}</option>`);
+    el.onchange = applyFilters;
+}
 
-    filteredData = data.filter(d=>{
-        return (!tl || d["TL Name"]==tl) &&
-               (!manager || d["Manager Name"]==manager);
-    });
+function applyFilters(){
+    const tl = tlFilter.value;
+    const manager = managerFilter.value;
+    const client = clientFilter.value;
+
+    filteredData = data.filter(d =>
+        (!tl || d["TL Name"]==tl) &&
+        (!manager || d["Manager Name"]==manager) &&
+        (!client || d["Client Name"]==client)
+    );
 
     render();
 }
 
-// MAIN RENDER
 function render(){
 
-    let totalAlloc=0, totalDel=0, totalPend=0, cmDel=0, cmPend=0;
-
-    const tbody = document.getElementById("tableBody");
-    tbody.innerHTML = "";
-
-    let alerts = "";
+    let html="", alloc=0, del=0, pend=0;
 
     filteredData.forEach(d=>{
 
-        let pacing = parseFloat(d["Pacing"]) || 0;
-        let alloc = Number(d["Allocation"]) || 0;
-        let delivered = Number(d["Total Delivered"]) || 0;
-        let pending = Number(d["Total Pending"]) || 0;
-
-        let cmDelivered = Number(d["Delivered Current Month"]) || 0;
-        let cmPending = Number(d["Current Month Pending"]) || 0;
-
-        totalAlloc += alloc;
-        totalDel += delivered;
-        totalPend += pending;
-        cmDel += cmDelivered;
-        cmPend += cmPending;
-
-        let daysLeft = getDaysLeft(d["End Date"]);
-        let runRate = daysLeft ? Math.ceil(pending / daysLeft) : 0;
-
+        let pacing = Number(d["Pacing"])||0;
         let status = getStatus(pacing);
 
-        if(pacing < 60){
-            alerts += `<div class="alert">⚠️ ${d["Campaign Name"]} is Critical</div>`;
-        }
+        alloc+=Number(d["Allocation"])||0;
+        del+=Number(d["Total Delivered"])||0;
+        pend+=Number(d["Total Pending"])||0;
 
-        tbody.innerHTML += `
+        html+=`
         <tr>
         <td>${d["Campaign ID"]}</td>
         <td>${d["Campaign Name"]}</td>
         <td>${d["Client Name"]}</td>
         <td>${d["TL Name"]}</td>
         <td>${pacing}%</td>
-        <td>${delivered}</td>
-        <td>${pending}</td>
-        <td>${cmDelivered}</td>
-        <td>${runRate}</td>
-        <td class="${status.class}">${status.text}</td>
+        <td>${d["Total Delivered"]}</td>
+        <td>${d["Total Pending"]}</td>
+        <td>${Math.ceil(d["Total Pending"]/10)||0}</td>
+        <td><span class="badge ${status.class}">${status.text}</span></td>
         </tr>`;
     });
 
-    document.getElementById("allocation").innerText = totalAlloc;
-    document.getElementById("delivered").innerText = totalDel;
-    document.getElementById("pending").innerText = totalPend;
-    document.getElementById("pacing").innerText = ((totalDel/totalAlloc)*100).toFixed(1)+"%";
-    document.getElementById("cmDelivered").innerText = cmDel;
-    document.getElementById("cmPending").innerText = cmPend;
+    tableBody.innerHTML = html;
 
-    document.getElementById("alerts").innerHTML = alerts;
+    allocation.innerText=alloc;
+    delivered.innerText=del;
+    pending.innerText=pend;
+    pacing.innerText = alloc ? ((del/alloc)*100).toFixed(1)+"%" : "0%";
+
+    alerts.innerHTML = `
+    <div class="alert critical">Critical: ${filteredData.filter(d=>d["Pacing"]<60).length}</div>
+    <div class="alert risk">At Risk: ${filteredData.filter(d=>d["Pacing"]<85 && d["Pacing"]>=60).length}</div>
+    `;
 
     updateChart();
 }
 
-// HELPERS
-function getDaysLeft(endDate){
-    const today = new Date();
-    const end = new Date(endDate);
-    return Math.max(Math.ceil((end - today)/(1000*60*60*24)),0);
-}
-
-function getStatus(pacing){
-    if(pacing > 85) return {text:"On Track", class:"green"};
-    if(pacing > 60) return {text:"At Risk", class:"orange"};
+function getStatus(p){
+    if(p>85) return {text:"On Track", class:"green"};
+    if(p>60) return {text:"At Risk", class:"orange"};
     return {text:"Critical", class:"red"};
 }
 
-// CHART
 function updateChart(){
-
     if(chart) chart.destroy();
 
-    chart = new Chart(document.getElementById("chart"), {
+    chart = new Chart(document.getElementById("chart"),{
         type:'bar',
         data:{
             labels: filteredData.map(d=>d["Campaign Name"]),
@@ -257,6 +304,13 @@ function updateChart(){
             ]
         }
     });
+}
+
+function exportData(){
+    const ws = XLSX.utils.json_to_sheet(filteredData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Report");
+    XLSX.writeFile(wb, "Report.xlsx");
 }
 
 </script>
